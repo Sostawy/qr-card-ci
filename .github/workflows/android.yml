@@ -56,27 +56,30 @@ jobs:
 
       - name: emulator + real screenshots
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
         with:
-          api-level: 30
-          target: google_apis
+          api-level: 26
+          target: default
           arch: x86_64
           disable-animations: true
-          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -camera-back none -camera-front none
+          emulator-boot-timeout: 2400
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel off -camera-back none -camera-front none
           script: |
             set -e
             adb wait-for-device
             adb install -r out/Bitaqti-1.0.${{ github.run_number }}.apk
             mkdir -p shots
             adb shell am start -W -n com.sosta.qrcard/.MainActivity --es screen card --ez demo true
-            sleep 8
+            sleep 30
             adb exec-out screencap -p > shots/1-card.png
             adb shell am force-stop com.sosta.qrcard
             adb shell am start -W -n com.sosta.qrcard/.MainActivity --es screen edit --ez demo true
-            sleep 6
+            sleep 25
             adb exec-out screencap -p > shots/2-edit.png
             adb shell am force-stop com.sosta.qrcard
             adb shell am start -W -n com.sosta.qrcard/.MainActivity --es screen qr --ez demo true
-            sleep 6
+            sleep 25
             adb exec-out screencap -p > shots/3-qr.png
             ls -l shots
             adb shell pidof com.sosta.qrcard
