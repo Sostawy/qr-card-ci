@@ -62,6 +62,7 @@ jobs:
           api-level: 26
           target: default
           arch: x86_64
+          profile: pixel_2
           disable-animations: true
           emulator-boot-timeout: 2400
           emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel off -camera-back none -camera-front none
