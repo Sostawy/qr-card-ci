@@ -1,0 +1,88 @@
+name: bitaqti-android-macos
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: bitaqti-macos-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: macos-13
+    timeout-minutes: 90
+    steps:
+      - name: checkout the private app repo
+        uses: actions/checkout@v4
+        with:
+          repository: Sostawy/qr-card
+          ssh-key: ${{ secrets.QR_SSH_KEY }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: keystore
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          echo "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+
+      - name: build release apk
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/release.jks
+          ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          ANDROID_KEY_ALIAS: bitaqti
+          ANDROID_KEY_ALIAS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: gradle :app:assembleRelease --no-daemon
+
+      - name: package
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-release.apk "out/Bitaqti-1.0.${{ github.run_number }}.apk"
+          shasum -a 256 out/*.apk | tee out/sha256.txt
+
+      - name: emulator + real screenshots
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 26
+          target: default
+          arch: x86_64
+          disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect
+          script: |
+            set -e
+            adb wait-for-device
+            adb install -r out/Bitaqti-1.0.${{ github.run_number }}.apk
+            mkdir -p shots
+            adb shell am start -W -n com.sosta.qrcard/.MainActivity --es screen card --ez demo true
+            sleep 20
+            adb exec-out screencap -p > shots/1-card.png
+            adb shell am force-stop com.sosta.qrcard
+            adb shell am start -W -n com.sosta.qrcard/.MainActivity --es screen edit --ez demo true
+            sleep 15
+            adb exec-out screencap -p > shots/2-edit.png
+            adb shell am force-stop com.sosta.qrcard
+            adb shell am start -W -n com.sosta.qrcard/.MainActivity --es screen qr --ez demo true
+            sleep 15
+            adb exec-out screencap -p > shots/3-qr.png
+            adb shell pidof com.sosta.qrcard
+            if adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "CRASH FOUND"; adb logcat -d | grep -A 20 "FATAL EXCEPTION" | head -40; exit 1; fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bitaqti-macos
+          path: |
+            out/*.apk
+            out/sha256.txt
+            shots/*.png
