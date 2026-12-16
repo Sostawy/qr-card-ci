@@ -72,6 +72,15 @@ jobs:
             adb install -r out/Bitaqti-1.0.${{ github.run_number }}.apk
             adb shell pm grant com.sosta.qrcard android.permission.CAMERA
             mkdir -p shots
+            adb shell settings put global animator_duration_scale 1
+            adb shell settings put global transition_animation_scale 1
+            adb shell settings put global window_animation_scale 1
+            adb shell am force-stop com.sosta.qrcard
+            adb shell am start -n com.sosta.qrcard/.MainActivity --es screen splash --ez demo true
+            sleep 1
+            adb exec-out screencap -p > shots/0-splash-mid.png
+            sleep 2
+            adb exec-out screencap -p > shots/0-splash.png
             adb shell am force-stop com.sosta.qrcard
             adb shell am start -W -n com.sosta.qrcard/.MainActivity --es screen card --es mode dark --ez demo true
             sleep 25
