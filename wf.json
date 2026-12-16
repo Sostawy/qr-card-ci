@@ -1,0 +1,34 @@
+[
+  {
+    "name": "android-macos.yml",
+    "path": ".github/workflows/android-macos.yml",
+    "sha": "db110e1dfb53345de0e4fd6a612b384515c237bf",
+    "size": 3017,
+    "url": "https://api.github.com/repos/Sostawy/qr-card-ci/contents/.github/workflows/android-macos.yml?ref=main",
+    "html_url": "https://github.com/Sostawy/qr-card-ci/blob/main/.github/workflows/android-macos.yml",
+    "git_url": "https://api.github.com/repos/Sostawy/qr-card-ci/git/blobs/db110e1dfb53345de0e4fd6a612b384515c237bf",
+    "download_url": "https://raw.githubusercontent.com/Sostawy/qr-card-ci/main/.github/workflows/android-macos.yml",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Sostawy/qr-card-ci/contents/.github/workflows/android-macos.yml?ref=main",
+      "git": "https://api.github.com/repos/Sostawy/qr-card-ci/git/blobs/db110e1dfb53345de0e4fd6a612b384515c237bf",
+      "html": "https://github.com/Sostawy/qr-card-ci/blob/main/.github/workflows/android-macos.yml"
+    }
+  },
+  {
+    "name": "android.yml",
+    "path": ".github/workflows/android.yml",
+    "sha": "e8e7248dfe5b74f57a56568b0dfd70779a292bc7",
+    "size": 4517,
+    "url": "https://api.github.com/repos/Sostawy/qr-card-ci/contents/.github/workflows/android.yml?ref=main",
+    "html_url": "https://github.com/Sostawy/qr-card-ci/blob/main/.github/workflows/android.yml",
+    "git_url": "https://api.github.com/repos/Sostawy/qr-card-ci/git/blobs/e8e7248dfe5b74f57a56568b0dfd70779a292bc7",
+    "download_url": "https://raw.githubusercontent.com/Sostawy/qr-card-ci/main/.github/workflows/android.yml",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/Sostawy/qr-card-ci/contents/.github/workflows/android.yml?ref=main",
+      "git": "https://api.github.com/repos/Sostawy/qr-card-ci/git/blobs/e8e7248dfe5b74f57a56568b0dfd70779a292bc7",
+      "html": "https://github.com/Sostawy/qr-card-ci/blob/main/.github/workflows/android.yml"
+    }
+  }
+]

@@ -12,7 +12,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - name: checkout the private app repo
         uses: actions/checkout@v4
@@ -69,12 +69,23 @@ jobs:
           script: |
             set -e
             adb wait-for-device
-            adb install -r out/Bitaqti-1.0.${{ github.run_number }}.apk
-            adb shell pm grant com.sosta.qrcard android.permission.CAMERA
             mkdir -p shots
             adb shell settings put global animator_duration_scale 1
             adb shell settings put global transition_animation_scale 1
             adb shell settings put global window_animation_scale 1
+
+            # ---- photo flows: before (1.0.21) and after (this build) ----
+            curl -sSL -o /tmp/old.apk "https://github.com/Sostawy/qr-card-ci/releases/download/bitaqti-1.0.21/Bitaqti-1.0.21.apk"
+            ls -l /tmp/old.apk
+            adb install -r /tmp/old.apk
+            bash .github/scripts/photo-flow.sh before
+
+            adb uninstall com.sosta.qrcard || true
+            adb install -r "out/Bitaqti-1.0.${{ github.run_number }}.apk"
+            bash .github/scripts/photo-flow.sh after
+
+            # ---- regular screens (demo data) ----
+            adb shell pm grant com.sosta.qrcard android.permission.CAMERA
             adb shell am force-stop com.sosta.qrcard
             adb shell am start -W -n com.sosta.qrcard/.MainActivity --es screen splash --ez demo true
             sleep 1
@@ -102,7 +113,6 @@ jobs:
             sleep 20
             adb exec-out screencap -p > shots/5-card-light.png
             ls -l shots
-            adb shell pidof com.sosta.qrcard
             if adb logcat -d | grep -q "FATAL EXCEPTION"; then echo "CRASH FOUND"; adb logcat -d | grep -A 25 "FATAL EXCEPTION" | head -60; exit 1; fi
             echo "no crash in logcat"
 
