@@ -81,7 +81,7 @@ jobs:
             sleep 25
             adb exec-out screencap -p > shots/2-scan.png
             adb shell am force-stop com.sosta.qrcard
-            adb shell am start -W -n com.sosta.qrcard/.MainActivity --es screen contact --es mode dark --ez demo true
+            adb shell am start -W -n com.sosta.qrcard/.MainActivity --es screen contact --es mode light --ez demo true
             sleep 20
             adb exec-out screencap -p > shots/3-contact.png
             adb shell am force-stop com.sosta.qrcard
