@@ -50,7 +50,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p out
-          cp app/build/outputs/apk/release/app-release.apk "out/Bitaqti-1.0.${{ github.run_number }}.apk"
+          V=$(grep '^versionName=' version.properties | cut -d= -f2)
+          echo "version $V"
+          cp app/build/outputs/apk/release/app-release.apk "out/Bitaqti-$V.apk"
           sha256sum out/*.apk | tee out/sha256.txt
           ls -l out
 
@@ -68,6 +70,8 @@ jobs:
           emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel off -camera-back emulated -camera-front none
           script: |
             set -e
+            V=$(grep '^versionName=' version.properties | cut -d= -f2)
+            echo "testing version $V"
             adb wait-for-device
             mkdir -p shots
             adb shell settings put global animator_duration_scale 1
@@ -81,7 +85,7 @@ jobs:
             bash .github/scripts/photo-flow.sh before
 
             adb uninstall com.sosta.qrcard || true
-            adb install -r "out/Bitaqti-1.0.${{ github.run_number }}.apk"
+            adb install -r "out/Bitaqti-$V.apk"
             bash .github/scripts/photo-flow.sh after
 
             # ---- regular screens (demo data) ----
