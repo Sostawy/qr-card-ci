@@ -78,9 +78,11 @@ jobs:
           emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel off -camera-back emulated -camera-front none
           script: |
             set -e
+            echo "pwd=$(pwd) workspace=$GITHUB_WORKSPACE"
+            ls -la "$GITHUB_WORKSPACE/out" || true
             adb wait-for-device
-            mkdir -p shots
-            APK=$(ls out/Bitaqti-*.apk | head -1)
+            mkdir -p "$GITHUB_WORKSPACE/shots"
+            APK=$(ls "$GITHUB_WORKSPACE"/out/Bitaqti-*.apk | head -1)
             echo "installing $APK"
             adb install -r "$APK"
             adb shell pm grant com.sosta.qrcard android.permission.CAMERA || true
@@ -91,7 +93,7 @@ jobs:
               sleep 1
               adb shell am start -W -n com.sosta.qrcard/.MainActivity --es screen "$1" --ez demo true >/dev/null
               sleep "$3"
-              adb exec-out screencap -p > "shots/$2"
+              adb exec-out screencap -p > "$GITHUB_WORKSPACE/shots/$2"
               echo "captured $2"
             }
 
@@ -106,7 +108,7 @@ jobs:
 
             echo "== version + package =="
             adb shell dumpsys package com.sosta.qrcard | grep -E "versionName|versionCode" | head -3
-            ls -l shots
+            ls -l "$GITHUB_WORKSPACE/shots"
             if adb logcat -d | grep -q "FATAL EXCEPTION"; then
               echo "CRASH FOUND"
               adb logcat -d | grep -A 30 "FATAL EXCEPTION" | head -80
