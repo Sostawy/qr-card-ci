@@ -80,8 +80,9 @@ jobs:
             set -e
             adb wait-for-device
             mkdir -p shots
-            V=$(grep '^versionName=' version.properties | cut -d= -f2)
-            adb install -r "out/Bitaqti-$V.apk"
+            APK=$(ls out/Bitaqti-*.apk | head -1)
+            echo "installing $APK"
+            adb install -r "$APK"
             adb shell pm grant com.sosta.qrcard android.permission.CAMERA || true
             adb shell pm grant com.sosta.qrcard android.permission.ACCESS_FINE_LOCATION || true
 
@@ -125,10 +126,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          V=$(grep '^versionName=' version.properties | cut -d= -f2)
+          APK=$(ls out/Bitaqti-*.apk | head -1)
+          V=$(basename "$APK" | sed 's/^Bitaqti-//; s/\.apk$//')
           TAG="bitaqti-$V"
           gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
-          gh release create "$TAG" "out/Bitaqti-$V.apk" "out/sha256.txt" \
+          gh release create "$TAG" "$APK" "out/sha256.txt" \
             --title "بطاقتي $V" \
             --notes "APK أوفلاين — com.sosta.qrcard — اتجاه التصميم ١" \
             --repo "$GITHUB_REPOSITORY"
