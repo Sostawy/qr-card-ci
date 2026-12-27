@@ -77,44 +77,8 @@ jobs:
           emulator-boot-timeout: 3000
           emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel off -camera-back emulated -camera-front none
           script: |
-            set -e
-            echo "pwd=$(pwd) workspace=$GITHUB_WORKSPACE"
-            ls -la "$GITHUB_WORKSPACE/out" || true
-            adb wait-for-device
-            mkdir -p "$GITHUB_WORKSPACE/shots"
-            APK=$(ls "$GITHUB_WORKSPACE"/out/Bitaqti-*.apk | head -1)
-            echo "installing $APK"
-            adb install -r "$APK"
-            adb shell pm grant com.sosta.qrcard android.permission.CAMERA || true
-            adb shell pm grant com.sosta.qrcard android.permission.ACCESS_FINE_LOCATION || true
-
-            shot () {
-              adb shell am force-stop com.sosta.qrcard
-              sleep 1
-              adb shell am start -W -n com.sosta.qrcard/.MainActivity --es screen "$1" --ez demo true >/dev/null
-              sleep "$3"
-              adb exec-out screencap -p > "$GITHUB_WORKSPACE/shots/$2"
-              echo "captured $2"
-            }
-
-            shot home 1-home.png 4
-            shot card 2-card.png 3
-            shot qr 3-qr.png 3
-            shot edit 4-edit.png 3
-            shot scan 5-scan.png 5
-            shot contact 6-contact.png 3
-            shot settings 7-settings.png 3
-            shot splash 0-splash.png 1
-
-            echo "== version + package =="
-            adb shell dumpsys package com.sosta.qrcard | grep -E "versionName|versionCode" | head -3
+            bash "$GITHUB_WORKSPACE/.github/scripts/shots.sh" "$GITHUB_WORKSPACE/out" "$GITHUB_WORKSPACE/shots"
             ls -l "$GITHUB_WORKSPACE/shots"
-            if adb logcat -d | grep -q "FATAL EXCEPTION"; then
-              echo "CRASH FOUND"
-              adb logcat -d | grep -A 30 "FATAL EXCEPTION" | head -80
-              exit 1
-            fi
-            echo "no crash in logcat"
 
       - uses: actions/upload-artifact@v4
         if: always()
